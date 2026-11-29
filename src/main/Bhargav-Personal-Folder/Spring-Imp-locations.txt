@@ -145,6 +145,13 @@ Step: 5 - Repository - com/bhargavspring/demoApp/projectOne/repo/ProjectProductR
 
 * Updating and Deletion Logic
 - React will make a PUT-http://localhost:8080/api/product/${id} and DELETE requests from the UI.
+- Step: 1 : Controller logic :  com/bhargavspring/demoApp/projectOne/controller/ProjectProductController.java
+- Step: 2 : Service Logic : com/bhargavspring/demoApp/projectOne/service/ProjectProductService.java
+
+* Search Feature
+- Step: 1 - Controller logic : com/bhargavspring/demoApp/projectOne/controller/ProjectProductController.java
+- Step: 2 - Service Layer : com/bhargavspring/demoApp/projectOne/service/ProjectProductService.java
+- Step: 3 - Write a repo custom query : com/bhargavspring/demoApp/projectOne/repo/ProjectProductRepo.java
 
 
 

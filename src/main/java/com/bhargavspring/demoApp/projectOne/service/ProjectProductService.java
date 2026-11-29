@@ -48,4 +48,9 @@ public class ProjectProductService {
         repo.deleteById(id);
     }
 
+
+    public List<ProjectProduct> searchProducts(String keyword) {
+        return repo.searchProducts(keyword);
+    }
+
 }

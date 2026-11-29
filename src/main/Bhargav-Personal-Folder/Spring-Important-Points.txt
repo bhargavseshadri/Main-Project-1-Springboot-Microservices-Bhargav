@@ -87,6 +87,21 @@ ResponseEntity<T> (controller return type): Represents the complete HTTP respons
               For other responses, use builders such as ResponseEntity.status(HttpStatus.NOT_FOUND).build() or
               ResponseEntity.status(HttpStatus.CREATED).body(product). Spring converts an object body to JSON in a REST controller.
 
+@Query (repository method level): Defines a custom database query for a Spring Data repository method when the query cannot be
+              expressed conveniently with a derived method name. By default, the query uses JPQL, which refers to entity classes
+              and their fields. Use nativeQuery = true to write database SQL instead.
+              Example (JPQL):
+              @Query("SELECT p FROM Product p WHERE p.prodName = :name")
+              List<Product> findByName(@Param("name") String name);
+              Here, Product is the entity name and prodName is its Java field; :name is bound to the method parameter.
+
+@RequestParam (method parameter): Reads a value from the query string of the URL and passes it to a controller method. Use it for
+              query values such as filters, searches, sorting or pagination; for example, `/products?category=Books`.
+              @GetMapping("/products")
+              public List<Product> getProducts(@RequestParam String category) { ... }
+              The parameter is required by default. Use `required = false` or `defaultValue` when it may be omitted, for example
+              `@RequestParam(defaultValue = "0") int page`. Unlike @PathVariable, the value is in the query string, not a URL path segment.
+
 =============================================================================================
 IMPORTANT POINTS:
 

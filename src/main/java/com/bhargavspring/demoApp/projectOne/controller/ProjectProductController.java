@@ -111,5 +111,13 @@ public class ProjectProductController {
 
     }
 
+    @GetMapping("/products/search")
+    public ResponseEntity<List<ProjectProduct>> searchProducts(@RequestParam String keyword) {
+
+        List<ProjectProduct> products = service.searchProducts(keyword);
+        System.out.println("searching with " + keyword);
+        return new ResponseEntity<>(products, HttpStatus.OK);
+    }
+
 
 }
