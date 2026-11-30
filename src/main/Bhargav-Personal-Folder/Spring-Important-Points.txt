@@ -102,6 +102,15 @@ ResponseEntity<T> (controller return type): Represents the complete HTTP respons
               The parameter is required by default. Use `required = false` or `defaultValue` when it may be omitted, for example
               `@RequestParam(defaultValue = "0") int page`. Unlike @PathVariable, the value is in the query string, not a URL path segment.
 
+@Configuration (Class level): Marks a class as a source of Spring bean definitions. Methods annotated with `@Bean` in this class
+              create objects that Spring manages and makes available for injection into other beans.
+
+@EnableWebSecurity (Class level): Enables Spring Security's web security support for the application. Use it on a configuration
+              class to configure web security, commonly by declaring a `SecurityFilterChain` bean with the application's rules.
+
+@ConditionalOnProperty : At the time of application start up initializing all the available beans crates a chaos, so avaoiding that and initializing
+                         only the required beans in that case this annotation helps us. here bean is created conditionally.
+
 =============================================================================================
 IMPORTANT POINTS:
 
@@ -277,7 +286,8 @@ Note: These are application layers, not three mandatory Spring Boot services or 
 
 - Important Annotations : @Repository
 
---------------------
+=============================================================================================
+*) Custom Configurations :
 
 
 
