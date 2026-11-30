@@ -288,13 +288,134 @@ Note: These are application layers, not three mandatory Spring Boot services or 
 
 =============================================================================================
 *) Custom Configurations :
+- configuration is a way of defining and controlling how your application behaves without hardcoding everything inside your Java classes.
+1. External configuration(Defines configuration values)
+    a. application.yml
+    b. application.properties
+    c. Environment variables
+    d. Command-line arguments
+
+2. Java configuration
+    a. @Configuration
+    b. @Bean
+    c. @ConfigurationProperties
+    d. @Value
+
+1. External Configuration
+    - Using application.yml: Spring Boot automatically reads application.yml from the src/main/resources folder.
+    eg : server:
+           port: 8081
+
+         spring:
+           application:
+             name: asset-service
+
+           datasource:
+             url: jdbc:postgresql://localhost:5432/assetdb
+             username: postgres
+             password: ${DB_PASSWORD}
+
+- Spring Boot understands these standard properties and automatically configures the corresponding components when the required dependencies are available.
+- We need to access these values inside our Java classes. There are two common ways to do that:
+  a. @Value
+  b. @ConfigurationProperties
+
+a. @Value : Reading configurations using @Value. @Value is used to inject an individual configuration value into a Java class.
+- Example :
+- application.yml
+aem:
+  base-url: http://localhost:4502
+  endpoint: /bin/assets
+
+- AemService.java
+@Service
+public class AemService {
+
+    @Value("${aem.base-url}")
+    private String baseUrl;
+
+    @Value("${aem.endpoint}")
+    private String endpoint;
+
+    public String getAemUrl() {
+        return baseUrl + endpoint;
+    }
+}
+
+- We can also define a default value.
+- If aem.timeout is not configured, Spring uses 5000(given default value in java file).
+@Value("${aem.timeout:5000}")
+private int timeout;
+
+----------------------------
+b. @ConfigurationProperties
+- This is the preferred approach for grouped configurations in enterprise Spring Boot applications.
+- Instead of using multiple @Value annotations, we map an entire group of configurations to a Java class.
+
+Step 1: Define configuration values
+
+application.yml
+aem:
+  base-url: http://localhost:4502
+  endpoint: /bin/assets
+  username: admin
+  password: ${AEM_PASSWORD}
+  timeout: 5000
+
+Step 2: Create a configuration properties class
+- Here, prefix = "aem" tells Spring Boot to bind properties under the aem section. Spring Boot automatically maps YAML property
+  names such as base-url to Java names such as baseUrl.
+
+AemProperties.java
+@ConfigurationProperties(prefix = "aem")  //here we are giving the parent name in the yml files properties
+public record AemProperties(
+        String baseUrl,
+        String endpoint,
+        String username,
+        String password,
+        int timeout
+) {
+}
+
+Step 3: Enable configuration properties scanning
+Application.java
+@SpringBootApplication
+@ConfigurationPropertiesScan
+public class Application {
+
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
+}
 
 
+Step 4: Inject the configuration into your service
+- Here we are using constructor dependency injection.
+AemService.java
+@Service
+public class AemService {
 
+    private final AemProperties aemProperties;
 
+    public AemService(AemProperties aemProperties) {
+        this.aemProperties = aemProperties;
+    }
 
+    public String getAemUrl() {
+        return aemProperties.baseUrl()
+                + aemProperties.endpoint();
+    }
+}
 
+----------------------------
+@Configuration & @Bean
 
+What is @Configuration?
+@Configuration is a class-level annotation that tells Spring that the class contains Java-based configuration and may contain bean definitions.
+
+What is @Bean?
+@Bean is a method-level annotation that tells Spring to execute the method as part of bean creation and register the returned
+object in the Spring IoC container.
 
 
 
