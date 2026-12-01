@@ -111,6 +111,43 @@ ResponseEntity<T> (controller return type): Represents the complete HTTP respons
 @ConditionalOnProperty : At the time of application start up initializing all the available beans crates a chaos, so avaoiding that and initializing
                          only the required beans in that case this annotation helps us. here bean is created conditionally.
 
+Lambok Annotations : @Data, @Tag
+@Data : is a class-level annotation that automatically generates commonly required methods for a Java class at compile time. gives Getters and Setters.
+Eg: import lombok.Data;
+
+    @Data
+    public class Employee {
+
+        private int id;
+        private String name;
+    }
+
+@Builder : it is used to create objects using the Builder Design Pattern, making object creation more readable and flexible.
+- Without @Builder Using a constructor that accepts all the fields:
+Employee employee = new Employee(
+    101,
+    "Rahul",
+    "Developer",
+    50000
+);
+
+- With @Builder
+@Builder
+public class Employee {
+
+    private int id;
+    private String name;
+    private String designation;
+    private double salary;
+}
+
+- Now you can create the object like this:
+Employee employee = Employee.builder()
+        .id(101)
+        .name("Rahul")
+        .designation("Developer")
+        .salary(50000)
+        .build();
 =============================================================================================
 IMPORTANT POINTS:
 
@@ -410,28 +447,125 @@ public class AemService {
 ----------------------------
 @Configuration & @Bean
 
+- In Spring Boot, @Configuration and @Bean are used together to explicitly define how objects should be created, configured and
+  managed by the Spring IoC container. Before understanding these annotations, remember that a Bean is simply a Java object managed by Spring.
+
 What is @Configuration?
-@Configuration is a class-level annotation that tells Spring that the class contains Java-based configuration and may contain bean definitions.
+@Configuration is a class-level annotation that tells Spring that this class contains bean definitions.
+
+Eg: @Configuration
+    public class AppConfig {
+
+    }
+
 
 What is @Bean?
 @Bean is a method-level annotation that tells Spring to execute the method as part of bean creation and register the returned
 object in the Spring IoC container.
 
 
+Example :
+Step 1: Create a configuration class
+AppConfig.java
+
+@Configuration
+public class AppConfig {
+
+    @Bean
+    public RestTemplate restTemplate() {
+
+        RestTemplate restTemplate = new RestTemplate();
+
+        return restTemplate;
+    }
+}
+
+- @Configuration — identifies the configuration class.
+- @Bean — tells Spring to register the returned RestTemplate object.
+- new RestTemplate() — you explicitly create the object.
 
 
+Step 2: Inject the object into your service
+UserService.java
+
+@Service
+public class UserService {
+
+    @Autowired
+    private RestTemplate restTemplate;
+
+    public String getUsers() {
+
+        return restTemplate.getForObject(
+            "https://api.example.com/users",
+            String.class
+        );
+    }
+}
+
+- You don't need to create another RestTemplate object inside your service. Spring injects the object created in AppConfig.
 
 
+* Why not simply use @Component?
+Ans. This is where the actual purpose of @Configuration and @Bean becomes clear. RestTemplate is a class provided by the Spring framework.
+     It is not your own class. You cannot normally go into its source code and add @Component. Instead, you create its object using a @Bean
+     method and register it with Spring.
+
+* Scenario 1: Just creating an object - Here, we are not setting any custom configuration values. We are simply creating a RestTemplate object and
+              registering it with Spring.
+@Configuration
+public class AppConfig {
+
+    @Bean
+    public RestTemplate restTemplate() {
+        return new RestTemplate();
+    }
+}
 
 
+Scenario 2: Creating an object with custom configurations
+- Configuring the connection and read timeouts.
+- Creating and registering the configured object with Spring.
+
+@Configuration
+public class AppConfig {
+
+    @Bean
+    public RestTemplate restTemplate() {
+
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+
+        factory.setConnectTimeout(5000);
+        factory.setReadTimeout(10000);
+
+        return new RestTemplate(factory);
+    }
+}
+
+* why do we need @Configuration and @Bean at all?
+- Imagine you want to use a RestTemplate class provided by the Spring library.
+-
 
 
+@Component
+public class RestTemplate {
+    // Existing Spring library source code
+}
+- You cannot simply write above class
+- Because RestTemplate is not a class written by you. You do not normally modify third-party library source code.
+- But you still want Spring to manage its object. That is where @Configuration and @Bean become useful.
+- Eg : @Configuration
+       public class AppConfig {
 
+           @Bean
+           public RestTemplate restTemplate() {
+               return new RestTemplate();
+           }
+       }
+- Now Spring manages the RestTemplate object even though the RestTemplate class does not have a @Component annotation.
 
-
-
-
-
-
-
+* Final understanding
+- @Component: Spring, please create and manage an object of this class.
+- @Bean: Spring, please call this method and manage the object it returns.
+- @Configuration: Spring, this class contains bean definitions and configuration instructions.
 
