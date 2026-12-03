@@ -1,0 +1,10 @@
+# Properties specific to the DummyJSON learning feature are kept separate from the existing app settings.
+dummyjson:
+  api:
+    base-url: https://dummyjson.com
+  temporal:
+    enabled: ${TEMPORAL_ENABLED:true}
+    address: ${TEMPORAL_ADDRESS:127.0.0.1:7233}
+    namespace: ${TEMPORAL_NAMESPACE:default}
+    task-queue: ${TEMPORAL_TASK_QUEUE:dummyjson-sync-queue}
+    schedule-id: ${TEMPORAL_SCHEDULE_ID:dummyjson-sync-every-15-minutes}

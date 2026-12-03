@@ -1,0 +1,54 @@
+TEMPORAL WORKFLOW AND SCHEDULE - DUMMYJSON DATA SYNC
+
+Purpose
+- Temporal runs the sync now through a REST trigger and automatically every 15 minutes.
+- The workflow coordinates activities. HTTP calls and PostgreSQL access stay inside activities.
+- Temporal files are separate Java source files under com/bhargavspring/demoApp/dummysync.
+
+1) Connect Spring Boot to Temporal and register a worker
+- Step: 1 - Configure service stubs, client, worker factory, workflow, and activities:
+  com/bhargavspring/demoApp/dummysync/config/TemporalConfiguration.java
+- Step: 2 - Worker polls the task queue dummyjson-sync-queue.
+- Step: 3 - Worker starts only when dummyjson.temporal.enabled is true (default true). Set TEMPORAL_ENABLED=false to disable Temporal locally.
+- Setting: Temporal address defaults to 127.0.0.1:7233; namespace defaults to default.
+
+2) Define and implement the workflow
+- Step: 1 - Workflow contract with @WorkflowInterface and @WorkflowMethod:
+  com/bhargavspring/demoApp/dummysync/workflow/DummyJsonSyncWorkflow.java
+- Step: 2 - Deterministic workflow orchestration:
+  com/bhargavspring/demoApp/dummysync/workflow/DummyJsonSyncWorkflowImpl.java
+- Step: 3 - Workflow obtains the current Temporal run ID, requests an ID, fetches a todo and quote with that ID, and asks an activity to save both.
+- Step: 4 - Activity calls use 30-second start-to-close timeout, retry up to 3 attempts with backoff, and do not retry a permanent RecordNotFound failure.
+
+3) Define and implement activities
+- Step: 1 - Activity contract with @ActivityInterface:
+  com/bhargavspring/demoApp/dummysync/activity/DummyJsonSyncActivities.java
+- Step: 2 - Activity implementation:
+  com/bhargavspring/demoApp/dummysync/activity/DummyJsonSyncActivitiesImpl.java
+- Step: 3 - Allocation uses SyncCounterService and stores the last Temporal run ID with the next ID. A retry for that same run reuses next_id - 1.
+- Step: 4 - Remote calls use DummyJsonClient. HTTP 404 becomes a non-retryable Temporal failure to avoid repeatedly requesting a record that does not exist.
+- Step: 5 - Todo and quote writes go through DummyJsonService in one @Transactional operation. Existing IDs are updated, not duplicated.
+
+4) Start the workflow manually
+- Endpoint: POST http://localhost:8080/api/sync/start
+- Controller: com/bhargavspring/demoApp/dummysync/controller/SyncController.java
+- The REST handler starts the workflow asynchronously and returns HTTP 202 with the workflow ID.
+- Scheduled and manual executions share the workflow ID dummyjson-sync. If one is already running, the endpoint responds with HTTP 409.
+
+5) Create the 15-minute Temporal Schedule
+- Step: 1 - Schedule initializer:
+  com/bhargavspring/demoApp/dummysync/service/TemporalScheduleInitializer.java
+- Step: 2 - It creates schedule ID dummyjson-sync-every-15-minutes if it is not already present.
+- Step: 3 - The interval is 15 minutes and overlap policy is SKIP. Missed runs during an active workflow are skipped.
+- Step: 4 - Start Temporal CLI with temporal server start-dev. This local development service includes the Web UI at http://localhost:8233.
+- Step: 5 - Restarting the app keeps the existing Temporal schedule; inspect it in the Web UI rather than creating a duplicate.
+
+6) Pause when the external dataset is exhausted
+- Open http://localhost:8233, select Schedules, open dummyjson-sync-every-15-minutes, and choose Pause.
+- The next missing record appears in the failed workflow history as a non-retryable RecordNotFound failure.
+- Resume the schedule only after deciding how to handle the missing ID; the counter is persistent and advances when a new workflow run allocates an ID.
+
+7) Local service configuration
+- Temporal SDK dependency: pom.xml (io.temporal:temporal-sdk).
+- Runtime properties: src/main/resources/dummysync/dummysync.yml, imported by src/main/resources/application.yml.
+- Configuration can be overridden with TEMPORAL_ADDRESS, TEMPORAL_NAMESPACE, TEMPORAL_TASK_QUEUE, TEMPORAL_SCHEDULE_ID, and TEMPORAL_ENABLED.

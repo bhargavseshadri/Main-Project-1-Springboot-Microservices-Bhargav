@@ -546,7 +546,6 @@ public class AppConfig {
 - Imagine you want to use a RestTemplate class provided by the Spring library.
 -
 
-
 @Component
 public class RestTemplate {
     // Existing Spring library source code
@@ -569,3 +568,121 @@ public class RestTemplate {
 - @Bean: Spring, please call this method and manage the object it returns.
 - @Configuration: Spring, this class contains bean definitions and configuration instructions.
 
+=============================================================================================
+TEMPORAL (Beginner-Friendly Notes)
+=============================================================================================
+
+START HERE: THE PROBLEM TEMPORAL SOLVES
+
+Suppose an online shop receives an order. It needs to:
+1. Save the order.
+2. Reserve the product.
+3. Take payment.
+4. Send a confirmation email.
+
+If the app stops after step 3, how does it know where to continue when it starts again?
+Without a workflow tool, developers often have to build their own tracking, retry, and recovery code. Temporal keeps a record of the process, so the application can continue after a crash.
+
+In one sentence:
+Temporal remembers the progress of a multi-step job and helps your code continue it.
+
+TEMPORAL IS NOT:
+- A database for all your business data.
+- A replacement for Spring Boot.
+- The code that sends emails or charges cards by itself.
+
+Your Java code still does the work. Temporal tracks and coordinates that work.
+
+THE ORDER EXAMPLE, IN PLAIN ENGLISH
+
+Think of Temporal as a careful coordinator with a checklist:
+
+Order process (the checklist):
+  reserve the product -> charge the card -> send the email
+
+For each step, the coordinator asks a Worker to do the task. It records when a step finishes. If the application stops, it checks the list and continues from the unfinished step.
+
+Four names you need at the beginning:
+
+1. Workflow = the checklist / plan for the whole job.
+   Example: reserve product, charge card, send email.
+
+2. Activity = one task on the checklist that does real work.
+   Examples: save to a database, call a payment API, send an email.
+
+3. Worker = your Java application process that runs the plan and tasks.
+   A Worker must be running to do the work.
+
+4. Temporal Service = the separate service that keeps the checklist and tells Workers what to do.
+
+
+
+THE MOST IMPORTANT RULES TO REMEMBER
+
+1. Workflow is the plan; Activity does one task.
+2. Put database, API, email, and file work in Activities.
+3. A Worker runs your Java code; the Temporal Service remembers progress.
+4. Activities may be tried more than once. Protect important actions from duplicates.
+5. Save the Workflow ID if you need to check the process later.
+6. Use Temporal's waiting tools, not Thread.sleep(), inside a Workflow.
+
+ADVANCED TOPICS (READ AFTER THE BASICS)
+
+These are useful later. You do not need them to understand the first order example.
+
+- Signal: an asynchronous message to a running Workflow.
+- Query: read information from a running Workflow without changing it.
+- Update: a tracked request that can change Workflow state and return a result.
+- Child Workflow: a smaller separate process started by another Workflow, such as shipping an order.
+- Continue-As-New: start a fresh run of a very long process while carrying forward the state it still needs.
+- Schedule: start Workflows on a repeated or calendar-based schedule.
+- Namespace: a named environment/boundary in a Temporal deployment.
+- Event History: Temporal's saved record of what happened in a Workflow run.
+- Retry Policy: settings that say how Temporal should retry a failed Activity.
+- Search Attributes: indexed information used to find Workflow Executions, such as order ID or customer ID.
+
+OFFICIAL DOCUMENTATION
+- Java SDK guide: https://docs.temporal.io/develop/java
+- Understanding Temporal: https://docs.temporal.io/evaluate/understanding-temporal
+- Durable Execution: https://docs.temporal.io/durable-execution
+- Workflow messages: https://docs.temporal.io/encyclopedia/workflow-message-passing
+- Retry policies: https://docs.temporal.io/encyclopedia/retry-policies
+
+
+* Flow in Temporal:
+APPLICATION
+    |
+    v
+WORKFLOW CLIENT
+    |
+    | Starts workflow: bookTrip()
+    | (using gRPC)
+    v
+TEMPORAL SERVER
+    |
+    +--> HISTORY SERVICE
+    |       Stores workflow metadata and history events
+    |
+    +--> MATCHING SERVICE
+            Places workflow and activity tasks in a task queue
+                    |
+                    v
+            TRAVEL_TASK_QUEUE
+                    |
+                    | Workers poll the task queue
+                    v
+            TEMPORAL WORKERS
+                    |
+                    | Execute the workflow method and activities
+                    v
+            Send results or failures back to Temporal
+                    |
+                    v
+            TEMPORAL SERVER updates the workflow history
+
+If a task fails:
+    Temporal can retry it according to its retry policy.
+    The workflow resumes from its recorded history.
+
+Note: Temporal does not automatically undo external changes as a database
+rollback would. If an activity needs compensation, the workflow must define it.

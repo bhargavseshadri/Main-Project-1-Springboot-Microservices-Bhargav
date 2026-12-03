@@ -153,6 +153,57 @@ Step: 5 - Repository - com/bhargavspring/demoApp/projectOne/repo/ProjectProductR
 - Step: 2 - Service Layer : com/bhargavspring/demoApp/projectOne/service/ProjectProductService.java
 - Step: 3 - Write a repo custom query : com/bhargavspring/demoApp/projectOne/repo/ProjectProductRepo.java
 
+======================================================================================
+PROJECT - DUMMYJSON DATA SYNC (Bhargav-Microservice-one)
+
+* This learning feature uses the existing Spring Boot launcher and Maven project.
+* Keep all new Java code under com/bhargavspring/demoApp/dummysync so the existing launcher scans it.
+* PostgreSQL database name: dummyjson_db. The persisted sync ID is shared by the todo and quote rows.
+
+1) External DummyJSON API calls
+- Step: 1 - Configure the RestClient bean: com/bhargavspring/demoApp/dummysync/config/DummyJsonClientConfiguration.java
+- Step: 2 - Map todo and quote JSON to DTOs: com/bhargavspring/demoApp/dummysync/dto/TodoDto.java and QuoteDto.java
+- Step: 3 - Implement dynamic /todos/{id} and /quotes/{id} requests: com/bhargavspring/demoApp/dummysync/client/DummyJsonClient.java
+- Step: 4 - Expose read-only external GETs: com/bhargavspring/demoApp/dummysync/controller/DummyJsonController.java
+- Test: GET /api/external/todos/1 and GET /api/external/quotes/1. These calls do not allocate an ID or save a row.
+
+2) PostgreSQL persistence and stored-record APIs
+- Step: 1 - Create the todo, quote, and counter entities: com/bhargavspring/demoApp/dummysync/entity/TodoEntity.java, QuoteEntity.java, SyncCounter.java
+- Step: 2 - Create Spring Data repositories: com/bhargavspring/demoApp/dummysync/repository/TodoRepository.java, QuoteRepository.java, SyncCounterRepository.java
+- Step: 3 - Fetch and save records with the service: com/bhargavspring/demoApp/dummysync/service/DummyJsonService.java
+- Step: 4 - Persist next_id and last_run_id for restart-safe allocation: com/bhargavspring/demoApp/dummysync/service/SyncCounterService.java
+- Step: 5 - Configure PostgreSQL without committing a password: src/main/resources/application.yml (set DB_PASSWORD in the environment)
+- DummyJSON-only API and Temporal settings are kept in src/main/resources/dummysync/dummysync.yml, imported by application.yml.
+- Step: 6 - Read stored records: GET /api/todos and GET /api/quotes
+- Verify: Inspect todos, quotes, and sync_counter in pgAdmin. Re-saving the same entity ID updates its row rather than adding a duplicate.
+
+3) Swagger / OpenAPI
+- Dependency and settings: pom.xml and src/main/resources/application.yml
+- Controller documentation: com/bhargavspring/demoApp/dummysync/controller/DummyJsonController.java and SyncController.java
+- Run the app and open http://localhost:8080/swagger-ui/index.html
+
+4) Temporal workflow, activities, and manual start
+- Temporal worker/client configuration: com/bhargavspring/demoApp/dummysync/config/TemporalConfiguration.java
+- Workflow contract and deterministic orchestration: com/bhargavspring/demoApp/dummysync/workflow/DummyJsonSyncWorkflow.java and DummyJsonSyncWorkflowImpl.java
+- Activity contract and HTTP/database implementations: com/bhargavspring/demoApp/dummysync/activity/DummyJsonSyncActivities.java and DummyJsonSyncActivitiesImpl.java
+- Start manually: POST /api/sync/start. It uses the same Temporal workflow ID as the scheduled run so a second run cannot overlap it.
+- Workflow sequence: allocate the next ID, fetch its todo and quote, then save both records in one transaction.
+- Activity retries reuse the Temporal run ID for counter allocation. A missing remote record is marked non-retryable so a permanent 404 is not retried.
+- Follow the separate Temporal walkthrough in src/main/Bhargav-Personal-Folder/Temporal-Imp-locations.txt for worker and schedule details.
+
+5) Temporal recurring schedule
+- Schedule creation and startup registration: com/bhargavspring/demoApp/dummysync/service/TemporalScheduleInitializer.java
+- Schedule interval: every 15 minutes, with SKIP overlap policy.
+- Start local Temporal without Docker: run temporal server start-dev in a terminal, then start the Spring application in another terminal.
+- Web UI: http://localhost:8233. Use the schedule ID dummyjson-sync-every-15-minutes to inspect or pause the schedule.
+- If DummyJSON no longer has the next ID, pause the schedule in Temporal Web UI and record the exhausted ID before resuming or changing the counter.
+
+6) Build and learning checks
+- Start the app: .\mvnw.cmd spring-boot:run (after PostgreSQL, Temporal, and DB_PASSWORD are ready)
+- Run tests: .\mvnw.cmd test. The Spring context test uses an in-memory H2 database only in test scope and disables Temporal; runtime remains PostgreSQL.
+- Counter retry behavior: src/test/java/com/bhargavspring/demoApp/dummysync/service/SyncCounterServiceTest.java
+- Full project reference: PROJECT_DETAILS.md. Startup instructions: README.md.
+
 
 
 
