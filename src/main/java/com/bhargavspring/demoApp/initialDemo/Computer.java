@@ -1,4 +1,4 @@
-package com.bhargavspring.demoApp;
+package com.bhargavspring.demoApp.initialDemo;
 
 public interface Computer {
 

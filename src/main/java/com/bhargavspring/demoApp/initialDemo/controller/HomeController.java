@@ -1,4 +1,4 @@
-package com.bhargavspring.demoApp.controller;
+package com.bhargavspring.demoApp.initialDemo.controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;

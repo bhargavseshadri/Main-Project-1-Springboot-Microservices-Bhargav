@@ -1,23 +1,23 @@
 1) Using IOC Container and Dependency Injection -- coding example
 *) Main needs Object of a POJO Class
-- Tell spring to Create a bean class using @Component, so that class object will be managed by spring in IOC Container : com/bhargavspring/demoApp/Dev.java
+- Tell spring to Create a bean class using @Component, so that class object will be managed by spring in IOC Container : com/bhargavspring/demoApp/initialDemo/Dev.java
 - Using our Bean Class without creating a object : com/bhargavspring/demoApp/DemoAppApplication.java
 
 ======================================================================================
 2) @Autowired
 - Using One java class in another java class without crating a object
-1) we have a logic in this class:  com/bhargavspring/demoApp/Laptop.java
-- Interface : com/bhargavspring/demoApp/Computer.java
-2) using that in another class : com/bhargavspring/demoApp/Dev.java
+1) we have a logic in this class:  com/bhargavspring/demoApp/initialDemo/Laptop.java
+- Interface : com/bhargavspring/demoApp/initialDemo/Computer.java
+2) using that in another class : com/bhargavspring/demoApp/initialDemo/Dev.java
 
 ======================================================================================
 3) @Primary and @Qualifier
 - We majorly use this when we have a multiple classes implementing the same interface
 
-- Interface : com/bhargavspring/demoApp/Computer.java
-- Class1: com/bhargavspring/demoApp/Laptop.java
-- Class2: com/bhargavspring/demoApp/Desktop.java
-- Using : (IMP) : com/bhargavspring/demoApp/Dev.java
+- Interface : com/bhargavspring/demoApp/initialDemo/Computer.java
+- Class1: com/bhargavspring/demoApp/initialDemo/Laptop.java
+- Class2: com/bhargavspring/demoApp/initialDemo/Desktop.java
+- Using : (IMP) : com/bhargavspring/demoApp/initialDemo/Dev.java
 
 ======================================================================================
 4)***Three Important Layers -- Controller Layer, Service (Business Logic Layer), Repository (Data Access / Persistence Layer)
@@ -26,7 +26,7 @@ a) Controller Layer : Main work of this Controller is accept the request and run
 - So when a user hits particular path specified in @RequestMapping("/login") or @GetMapping("/") that purticular method executes and
   give the response. Remember we either give @RestController in a class level or @ResponseBody in the method level.
 
-Step: 1 : create a controller class, define the code using the annotations @RestController or @ResponseBody, @GetMapping or @RequestMapping : com/bhargavspring/demoApp/controller/HomeController.java
+Step: 1 : create a controller class, define the code using the annotations @RestController or @ResponseBody, @GetMapping or @RequestMapping : com/bhargavspring/demoApp/initialDemo/controller/HomeController.java
 Step: 2 : run - com/bhargavspring/demoApp/DemoAppApplication.java
 Step: 3 : then go to localhost:8080 and hit the corresponding paths.
 
@@ -37,9 +37,9 @@ b) Service (Business Logic Layer)
 
 - we make a GET call
 * Step: 4 -- Run DemoAppApplication.java, and hit http://localhost:8080/products
-* Step: 3 -- This is the main Controller class : com/bhargavspring/demoApp/controller/product/ProductController.java
-* Step: 2 -- Service Layer : com/bhargavspring/demoApp/service/ProductService.java
-* Step: 1 -- Model : com/bhargavspring/demoApp/model/Product.java
+* Step: 3 -- This is the main Controller class : com/bhargavspring/demoApp/initialDemo/controller/product/ProductController.java
+* Step: 2 -- Service Layer : com/bhargavspring/demoApp/initialDemo/service/ProductService.java
+* Step: 1 -- Model : com/bhargavspring/demoApp/initialDemo/model/Product.java
 
 ------
 *) So when we have lots of products and if we want our API endpoint to give the specific product by taking product id(prop in the response json).
@@ -48,13 +48,13 @@ b) Service (Business Logic Layer)
 - Eg: http://localhost:8080/products/101
 * To make this work we need a one more method with a @PathVariable parameter
 
-- Step: 1 - com/bhargavspring/demoApp/service/ProductService.java
-- Step: 2 - com/bhargavspring/demoApp/controller/product/ProductController.java
+- Step: 1 - com/bhargavspring/demoApp/initialDemo/service/ProductService.java
+- Step: 2 - com/bhargavspring/demoApp/initialDemo/controller/product/ProductController.java
 
 
 - POST Call
-Step: 1 - so now in service we create a method to add the product in the existing list - com/bhargavspring/demoApp/service/ProductService.java
-Step: 2 - so in Controller we create a method for the request calls and that method call the method in the service - com/bhargavspring/demoApp/controller/product/ProductController.java
+Step: 1 - so now in service we create a method to add the product in the existing list - com/bhargavspring/demoApp/initialDemo/service/ProductService.java
+Step: 2 - so in Controller we create a method for the request calls and that method call the method in the service - com/bhargavspring/demoApp/initialDemo/controller/product/ProductController.java
 Step: 3 - form the client we make a post call by sending the new product json in the request body.
         - EG: {
                 "prodId": 100,
@@ -63,8 +63,8 @@ Step: 3 - form the client we make a post call by sending the new product json in
               }
 
 - PUT call
-Step: 1 - so now in service we create a method to modify the product in the existing list - com/bhargavspring/demoApp/service/ProductService.java
-Step: 2 - so in Controller we create a method for the request calls and that method call the method in the service - com/bhargavspring/demoApp/controller/product/ProductController.java
+Step: 1 - so now in service we create a method to modify the product in the existing list - com/bhargavspring/demoApp/initialDemo/service/ProductService.java
+Step: 2 - so in Controller we create a method for the request calls and that method call the method in the service - com/bhargavspring/demoApp/initialDemo/controller/product/ProductController.java
 Step: 3 - form the client we make a PUT call by sending the  product(the existing product that needs modification) json in the request body.
         - EG: {
                 "prodId": 100,
@@ -74,8 +74,8 @@ Step: 3 - form the client we make a PUT call by sending the  product(the existin
 
 
 - DELETE call
-Step: 1 - so now in service we create a method to DELETE the product in the existing list - com/bhargavspring/demoApp/service/ProductService.java
-Step: 2 - so in Controller we create a method for the request calls and that method call the method in the service - com/bhargavspring/demoApp/controller/product/ProductController.java
+Step: 1 - so now in service we create a method to DELETE the product in the existing list - com/bhargavspring/demoApp/initialDemo/service/ProductService.java
+Step: 2 - so in Controller we create a method for the request calls and that method call the method in the service - com/bhargavspring/demoApp/initialDemo/controller/product/ProductController.java
 Step: 3 - form the client we make a DELETE call by sending the productId in the endpoint URL.
         - EG: http://localhost:8080/products/100
 
@@ -97,10 +97,10 @@ Step: 3 - Access the database : http://localhost:8080/h2-console and in the cons
 Step: 1 - Create a Interface
             - Interface with @Repository will give you repository methods without you explicitely defines them in the class, so I am saying a interface is enough
               and a class defination is not needed when we extends the interface JpaRepository<className, type> because it gives all the methods.
-                - com/bhargavspring/demoApp/repository/ProductRepo.java
+                - com/bhargavspring/demoApp/initialDemo/repository/ProductRepo.java
 
-Step: 2 - Create a java class, that Java class is a data that JPA should store in a database table use @Entity and @Id : com/bhargavspring/demoApp/model/Product.java
-Step: 3 - Now write the code in Service to make the curd operations to the database - com/bhargavspring/demoApp/service/ProductService.java
+Step: 2 - Create a java class, that Java class is a data that JPA should store in a database table use @Entity and @Id : com/bhargavspring/demoApp/initialDemo/model/Product.java
+Step: 3 - Now write the code in Service to make the curd operations to the database - com/bhargavspring/demoApp/initialDemo/service/ProductService.java
 Step: 4 - start the spring application.
 Step: 5 - And first we have to add some data to the DB - so from post man or website(if we have) make some post requests and add some data to the Product endpoint.
           Make post call to :http://localhost:8080/products and in body send product JSON
@@ -152,6 +152,12 @@ Step: 5 - Repository - com/bhargavspring/demoApp/projectOne/repo/ProjectProductR
 - Step: 1 - Controller logic : com/bhargavspring/demoApp/projectOne/controller/ProjectProductController.java
 - Step: 2 - Service Layer : com/bhargavspring/demoApp/projectOne/service/ProjectProductService.java
 - Step: 3 - Write a repo custom query : com/bhargavspring/demoApp/projectOne/repo/ProjectProductRepo.java
+
+======================================================================================
+* SPRINGBOOT JDBC
+-Step : 1 - Model class : com/bhargavspring/demoApp/springJdbcRelated/model/Alien.java  -- it just contains the class and variables
+- Step: 2 - add the schema(table structure) and default values -- src/main/resources/schema.sql
+          - Default data : src/main/resources/data.sql
 
 ======================================================================================
 PROJECT - DUMMYJSON DATA SYNC (Bhargav-Microservice-one)

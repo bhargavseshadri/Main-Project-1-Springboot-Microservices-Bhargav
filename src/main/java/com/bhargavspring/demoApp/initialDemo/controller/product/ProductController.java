@@ -1,16 +1,16 @@
-package com.bhargavspring.demoApp.controller.product;
+package com.bhargavspring.demoApp.initialDemo.controller.product;
 
 
-import com.bhargavspring.demoApp.model.Product;
-import com.bhargavspring.demoApp.service.ProductService;
+import com.bhargavspring.demoApp.initialDemo.model.Product;
+import com.bhargavspring.demoApp.initialDemo.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 /*BhargavSeshadri -- Step:3 -- This is the main Controller class
-* Step: 2 -- Service Layer : com/bhargavspring/demoApp/service/ProductService.java
-* Step: 1 -- Model : com/bhargavspring/demoApp/model/Product.java
+* Step: 2 -- Service Layer : com/bhargavspring/demoApp/initialDemo/service/ProductService.java
+* Step: 1 -- Model : com/bhargavspring/demoApp/initialDemo/model/Product.java
 * */
 
 @RestController  // Making the class a controller class

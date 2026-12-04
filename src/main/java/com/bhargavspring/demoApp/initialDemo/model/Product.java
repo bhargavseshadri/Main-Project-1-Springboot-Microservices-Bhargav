@@ -1,9 +1,9 @@
-package com.bhargavspring.demoApp.model;
+package com.bhargavspring.demoApp.initialDemo.model;
 
 
 /*BhargavSeshadri -- Step:3 -- This is the main Controller class
- * Step: 2 -- Service Layer : com/bhargavspring/demoApp/service/ProductService.java
- * Step: 1 -- Model : com/bhargavspring/demoApp/model/Product.java
+ * Step: 2 -- Service Layer : com/bhargavspring/demoApp/initialDemo/service/ProductService.java
+ * Step: 1 -- Model : com/bhargavspring/demoApp/initialDemo/model/Product.java
  * */
 
 import jakarta.persistence.Entity;

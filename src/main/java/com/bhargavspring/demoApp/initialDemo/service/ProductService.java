@@ -1,7 +1,7 @@
-package com.bhargavspring.demoApp.service;
+package com.bhargavspring.demoApp.initialDemo.service;
 
-import com.bhargavspring.demoApp.model.Product;
-import com.bhargavspring.demoApp.repository.ProductRepo;
+import com.bhargavspring.demoApp.initialDemo.model.Product;
+import com.bhargavspring.demoApp.initialDemo.repository.ProductRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -10,8 +10,8 @@ import java.util.List;
 
 
 /*BhargavSeshadri -- Step:3 -- This is the main Service class
- * Step: 2 -- Service Layer : com/bhargavspring/demoApp/service/ProductService.java
- * Step: 1 -- Model : com/bhargavspring/demoApp/model/Product.java
+ * Step: 2 -- Service Layer : com/bhargavspring/demoApp/initialDemo/service/ProductService.java
+ * Step: 1 -- Model : com/bhargavspring/demoApp/initialDemo/model/Product.java
  * */
 @Service
 public class ProductService {

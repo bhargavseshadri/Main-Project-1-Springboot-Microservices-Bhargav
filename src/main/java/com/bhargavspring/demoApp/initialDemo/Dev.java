@@ -1,4 +1,4 @@
-package com.bhargavspring.demoApp;
+package com.bhargavspring.demoApp.initialDemo;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;

@@ -1,4 +1,4 @@
-package com.bhargavspring.demoApp;
+package com.bhargavspring.demoApp.initialDemo;
 
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;

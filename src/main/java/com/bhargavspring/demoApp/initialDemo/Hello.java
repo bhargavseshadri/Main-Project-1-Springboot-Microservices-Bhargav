@@ -1,4 +1,4 @@
-package com.bhargavspring.demoApp;
+package com.bhargavspring.demoApp.initialDemo;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

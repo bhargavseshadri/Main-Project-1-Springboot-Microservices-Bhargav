@@ -1,5 +1,6 @@
 package com.bhargavspring.demoApp;
 
+import com.bhargavspring.demoApp.initialDemo.Dev;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ApplicationContext;

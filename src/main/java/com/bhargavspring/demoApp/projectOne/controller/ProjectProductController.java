@@ -55,9 +55,7 @@ public class ProjectProductController {
 
     //Adding the New Product and Image
     @PostMapping(value = "/product", consumes = "multipart/form-data")
-    public ResponseEntity<?> addProduct(
-            @RequestPart("product") ProjectProduct product,
-            @RequestPart("imageFile") MultipartFile imageFile) {
+    public ResponseEntity<?> addProduct(@RequestPart("product") ProjectProduct product, @RequestPart("imageFile") MultipartFile imageFile) {
         try {
             ProjectProduct product1 = service.addProduct(product, imageFile);
             return new ResponseEntity<>(product1, HttpStatus.CREATED);

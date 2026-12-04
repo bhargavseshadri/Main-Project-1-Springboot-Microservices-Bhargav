@@ -20,11 +20,11 @@ ANNOTATIONS:
 
 @ResponseBody (class or method level): Tells Spring to send the method's returned value directly in the web response, instead of looking for a page.
               If the method returns an object, Spring can convert it to JSON. When added to a class, it applies to all request methods in that class.
-                - com/bhargavspring/demoApp/controller/HomeController.java
+                - com/bhargavspring/demoApp/initialDemo/controller/HomeController.java
 
 @RestController (class level): Used for classes that handle web requests and send data directly back in the response, often as JSON.
               It combines @Controller and @ResponseBody, so you do not need to add @ResponseBody to every method. It is commonly used for REST APIs.
-                - com/bhargavspring/demoApp/controller/HomeRestController.java
+                - com/bhargavspring/demoApp/initialDemo/controller/HomeRestController.java
 
 @PathVariable (method parameter): Gets a value from a variable part of the URL and passes it to the controller method.
               For example, in "/products/{id}", the value in place of {id} is passed to the id parameter:
@@ -111,6 +111,12 @@ ResponseEntity<T> (controller return type): Represents the complete HTTP respons
 @ConditionalOnProperty : At the time of application start up initializing all the available beans crates a chaos, so avaoiding that and initializing
                          only the required beans in that case this annotation helps us. here bean is created conditionally.
 
+@Scope (class or @Bean method level): Defines how long a Spring-managed bean lives and when Spring creates a new instance.
+              By default, beans have singleton scope: Spring creates one instance per application context and reuses it.
+              @Scope("prototype") tells Spring to create a new instance each time the bean is requested from the container.
+              In web applications, scopes such as "request" and "session" keep one instance per HTTP request or user session.
+              Example: @Scope("prototype") on a @Component class.
+
 Lambok Annotations : @Data, @Tag
 @Data : is a class-level annotation that automatically generates commonly required methods for a Java class at compile time. gives Getters and Setters.
 Eg: import lombok.Data;
@@ -153,8 +159,9 @@ IMPORTANT POINTS:
 
 - Interface with @Repository will give you repository methods without you explicitely defines them in the class, so I am saying a interface is enough
   and a class defination is not needed when we use @Repository and extends the interface JpaRepository<className, type>
-  - Eg: com/bhargavspring/demoApp/repository/ProductRepo.java
+  - Eg: com/bhargavspring/demoApp/initialDemo/repository/ProductRepo.java
 
+- What is singleton java class and prototype and what are the other types, explain?
 =============================================================================================
 *) Inversion of Control (IoC)
 - Inversion of control, means giving the control(some part of repitative work) to others. for example managing the
@@ -257,7 +264,7 @@ How it works:
 =============================================================================================
 *) AUTOWIRING -- @Autowired
 
-- com/bhargavspring/demoApp/Laptop.java
+- com/bhargavspring/demoApp/initialDemo/Laptop.java
 - Using One java class in another java class without crating a object.
 - To do this we have 3 ways: Field Injection, Constructor Injection, Setter Injection (same we discussed in Dependency Injection)
 - For Constructor injection we dont need to write @Autowired because its by default takes it, but for Field Injection and Setter Injection we
@@ -270,10 +277,10 @@ How it works:
                 - So in case of confusion it will pickup the mentioned class.
 
 Example :
-Interface : com/bhargavspring/demoApp/Computer.java
-Class1: com/bhargavspring/demoApp/Laptop.java
-Class2: com/bhargavspring/demoApp/Desktop.java
-Using : (IMP) : com/bhargavspring/demoApp/Dev.java
+Interface : com/bhargavspring/demoApp/initialDemo/Computer.java
+Class1: com/bhargavspring/demoApp/initialDemo/Laptop.java
+Class2: com/bhargavspring/demoApp/initialDemo/Desktop.java
+Using : (IMP) : com/bhargavspring/demoApp/initialDemo/Dev.java
 
 =============================================================================================
 **) IMPORTANT LAYERS
@@ -567,6 +574,21 @@ public class RestTemplate {
 - @Component: Spring, please create and manage an object of this class.
 - @Bean: Spring, please call this method and manage the object it returns.
 - @Configuration: Spring, this class contains bean definitions and configuration instructions.
+
+=============================================================================================
+* Springboot JDBC
+- JDBC - Java Database Connectivity
+- Datasource :  - It provides connection pooling, means it already have few connections and we can use those connections, we can do that by using
+                  external datasource or connection pooling concepts.
+- Main use of JDBC IS we can reduce the writing of lot of boiler plate codes by using JDBC Template.
+- JDBC Template : it will help us with the datasource, that means connection pooling concept is handles by this. and it will also help us to write
+                  the code in a efficient way. and this is provided in springboot JDBC.
+- We add the Database related configurations in "src/main/resources" folder by adding a .YML file or in application.properties file.
+
+- Properties/variables of the JAVA class are the column names in the table and the class name is the table name. and each objects of the class is a row
+  each object is one row.
+
+
 
 =============================================================================================
 TEMPORAL (Beginner-Friendly Notes)

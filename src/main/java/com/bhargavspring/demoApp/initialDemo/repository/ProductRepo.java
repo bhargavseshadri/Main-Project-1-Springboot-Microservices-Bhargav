@@ -1,6 +1,6 @@
-package com.bhargavspring.demoApp.repository;
+package com.bhargavspring.demoApp.initialDemo.repository;
 
-import com.bhargavspring.demoApp.model.Product;
+import com.bhargavspring.demoApp.initialDemo.model.Product;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
